@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { auth, connected, explain, parseLink } from '../src/auth'
+import { auth, connected, explain, parseLink, settings } from '../src/auth'
 
 it('explains errors in plain words', () => {
   expect(explain(400, { error_code: 'invalid_credentials', msg: 'Invalid login credentials' }).message).toMatch(/not right/)
@@ -13,6 +13,13 @@ it('reads email links and leaves page addresses alone', () => {
   expect(l?.tokens?.access).toBe('a'); expect(l?.type).toBe('recovery')
   expect(parseLink('#error=access_denied&error_code=otp_expired')?.error).toMatch(/expired/)
   expect(parseLink('#/lab/trunk')).toBeNull(); expect(parseLink('#access_token=a')).toBeNull(); expect(parseLink('')).toBeNull()
+})
+it('accepts the names Supabase shows for each framework', () => {
+  const want = { url: 'https://x.supabase.co', key: 'k' }
+  expect(settings({ VITE_SUPABASE_URL: 'https://x.supabase.co/', VITE_SUPABASE_KEY: ' k ' })).toEqual(want)
+  expect(settings({ VITE_SUPABASE_URL: 'https://x.supabase.co/rest/v1/', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' })).toEqual(want)
+  expect(settings({ NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'k' })).toEqual(want)
+  expect(settings({})).toEqual({ url: '', key: '' })
 })
 it('starts locked', () => { expect(connected).toBe(false); expect(auth.allowed).toBe(false) })
 it('lets in only approved accounts', () => {

@@ -2,7 +2,12 @@ import { useSyncExternalStore } from 'react'
 import { mem } from './store'
 
 /** Accounts and approval, over Supabase's web API. The database decides who is approved. This file only asks. */
-const URL_ = String(import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, ''), KEY = String(import.meta.env.VITE_SUPABASE_KEY ?? '').trim()
+/** Supabase shows different names for each framework, so accept the usual ones. */
+export function settings(e: Record<string, unknown>) {
+  const pick = (...names: string[]) => names.map(n => String(e[n] ?? '').trim()).find(Boolean) ?? ''
+  return { url: pick('VITE_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL').replace(/\/(rest|auth)\/v1\/?$/, '').replace(/\/+$/, ''), key: pick('VITE_SUPABASE_KEY', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY') }
+}
+const { url: URL_, key: KEY } = settings(import.meta.env)
 export const connected = /^https?:\/\//.test(URL_) && KEY.length > 0
 export type Status = 'pending' | 'approved' | 'rejected'
 export interface Profile { id: string; email: string; full_name: string; reason: string; status: Status; is_admin: boolean; created_at: string; decided_at: string | null }

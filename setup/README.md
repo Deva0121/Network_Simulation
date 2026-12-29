@@ -17,9 +17,10 @@ Under **Authentication**:
 
 ## 3. Connect LabWire
 
-1. Copy `.env.example` to `.env`.
+1. Copy `.env.example` to `.env`, in the same folder as `package.json`.
 2. Fill in the project URL and the **publishable** key. Both are in the project settings, under API keys. The publishable key is meant to be public. Never use a secret key: the build stops if you do.
-3. Run `npm install` once, then `npm run build`.
+3. On Windows, double-click `Start-LabWire.cmd`. It installs, builds and opens LabWire. Elsewhere, run `npm install` once, then `npm run build` and `npm run dev`. The output must say **Accounts: connected**. After any change to `.env`, do this step again.
+   - If PowerShell says that running scripts is disabled, type `npm.cmd` instead of `npm`.
 4. Upload the new `LabWire.html` to your web host as `index.html`.
 
 ## 4. Make yourself the administrator
