@@ -1,10 +1,10 @@
 # LabWire
 
-A free place to practise networking and network security in a browser. No account, no server and no internet connection needed.
+A free place to practise networking and network security in a browser. People register, and an administrator approves them.
 
 ## Use it
 
-Double-click `LabWire.html`. That one file is the whole app.
+Double-click `LabWire.html`. That one file is the whole app. Until you connect accounts, the sign-in page has a button that opens LabWire without one.
 
 - **Labs**: 121 short exercises in six modules: Layer 2 switching (22), IP routing (27), security and access lists (21), NAT and DHCP services (23), IPv6 (12) and troubleshooting (16). Each has instructions, concept and purpose, and a command reference
 - **Projects**: 12 larger jobs. Eight start with an empty canvas and tick off requirements as you build. You can also create your own
@@ -16,7 +16,9 @@ Progress is saved in the browser. Use "Download progress" on the Labs page to mo
 
 ## Put it online for others
 
-Upload `LabWire.html` to any static web host and rename it to `index.html`. GitHub Pages, Cloudflare Pages and Netlify all work. There is no database and nothing to maintain.
+Upload `LabWire.html` to any static web host and rename it to `index.html`. GitHub Pages, Cloudflare Pages and Netlify all work. Accounts need a free Supabase project. Follow [setup/README.md](setup/README.md), which takes about 15 minutes.
+
+The sign-in protects the copy that you host and the list of accounts. It cannot keep the lessons secret: this code is public, and anyone can build a copy without the sign-in.
 
 Before you publish, check that the name LabWire is free to use, and choose a licence for the code if you want others to reuse it.
 
@@ -37,6 +39,8 @@ npm run build    rebuilds LabWire.html
 | `src/content` | Labs, projects, security scenarios and guides |
 | `src/scene` | The 3D world |
 | `src/ui` | Pages, 2D canvas, terminal and device settings |
+| `src/auth.ts`, `src/ui/Auth.tsx` | Sign-in, registration and approvals |
+| `setup` | Database rules and the guide for connecting accounts |
 | `tests` | Protocol tests, and checks that run on every lab |
 
 ### Add a lab

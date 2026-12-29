@@ -10,6 +10,7 @@ import { Guide, LabNav } from './Guide'
 import { Palette } from './Palette'
 import { MyGuide, Projects, getMine } from './Projects'
 import { Resources } from './Resources'
+import { AccountMenu, Approvals } from './Auth'
 
 const useHash = () => { const [h, s] = useState(location.hash); useEffect(() => { const f = () => s(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, []); return h.replace(/^#\/?/, '').split('/') }
 const solved = (l: Lab) => { const { n } = solve(l); for (const d of n.devices) d.logs = []; return n }
@@ -17,9 +18,9 @@ class Guard extends Component<{ children: React.ReactNode }, { e: Error | null }
 
 /** Labs are shown as a patch panel. A finished lab has a cable plugged into its port. */
 const BOOT: Record<string, string> = { Switching: '#3B82C4', Routing: '#D9822B', 'Access lists': '#C2506A', IPv6: '#8A6FD1', Services: '#2A9D8F', Troubleshooting: '#B0579F', Security: '#D8483C', Projects: '#F4C20D' }
-function Panel({ name, labs, first = 1, about }: { name: string; labs: Lab[]; first?: number; about?: string }) {
-  const { done } = useStore(), n = labs.filter(l => done[l.id]).length
-  return <section className="panel" aria-label={name}><header><h2>{name}</h2><p>{n} of {labs.length} done{about && `. ${about}`}</p></header><ol start={first}>{labs.map((l, i) => <li key={l.id}><a href={'#/lab/' + l.id} className={done[l.id] ? 'done' : ''} style={{ '--boot': BOOT[l.topic] } as React.CSSProperties}>
+function Panel({ name, labs, first = 1, about, all = labs }: { name: string; labs: Lab[]; first?: number; about?: string; all?: Lab[] }) {
+  const { done } = useStore(), n = all.filter(l => done[l.id]).length
+  return <section className="panel" aria-label={name}><header><h2>{name}</h2><p>{n} of {all.length} done{about && `. ${about}`}</p></header><ol start={first}>{labs.map((l, i) => <li key={l.id}><a href={'#/lab/' + l.id} className={done[l.id] ? 'done' : ''} style={{ '--boot': BOOT[l.topic] } as React.CSSProperties}>
     <svg viewBox="0 0 64 56" aria-hidden="true"><rect x="1" y="1" width="62" height="54" rx="3" className="frame" /><path d="M14 10h36v26h-8v7H22v-7h-8z" className="hole" />{done[l.id] ? <><path d="M18 14h28v18h-7v7H25v-7h-7z" className="plug" /><path d="M32 39v17" className="cable" /></> : <path d="M20 12v7M24 12v7M28 12v7M32 12v7M36 12v7M40 12v7M44 12v7" className="pins" />}<circle cx="56" cy="8" r="3" className="led" /></svg>
     <span className="num">{first + i}</span><b>{l.title}</b><small>{l.level}, {l.mins} min{done[l.id] ? ', done' : ''}</small></a></li>)}</ol></section>
 }
@@ -28,9 +29,9 @@ function Home() {
   useEffect(() => { store.flush(); store.lab = null; const n = solved(byId('proj-cameras')!); (store as any).demo = true; store.net = n; store.terms.clear(); store.sel = 'VMS'; store.probe = null; store.emit(); setReady(true) }, [])
   const count = Object.keys(done).filter(k => ALL.some(l => l.id === k)).length
   return <main className="home"><div className="hero"><div><h1>Wire a building. Configure it. Break it. Fix it.</h1><p>LabWire is a free place to practise networking and network security. Type real-style commands, cable equipment in 3D, and get checked on whether the network works.</p>
-    <p className="cta"><a className="btn primary" href={'#/lab/' + (next?.id ?? 'first-ping')}>{count ? 'Continue: ' + (next?.title ?? 'start again') : 'Start the first lab'}</a><a className="btn" href="#/sandbox">Open the sandbox</a></p><p className="muted">No account. Your progress stays in this browser.</p></div>
+    <p className="cta"><a className="btn primary" href={'#/lab/' + (next?.id ?? 'first-ping')}>{count ? 'Continue: ' + (next?.title ?? 'start again') : 'Start the first lab'}</a><a className="btn" href="#/sandbox">Open the sandbox</a></p><p className="muted">Free to use. Your progress stays in this browser.</p></div>
     <div className="herostage">{ready && <Scene3D demo />}</div></div>
-    <div className="panels"><Panel name={MODULES[0].name} labs={LABS.filter(l => l.topic === 'Switching').slice(0, 14)} /><Panel name="Projects" labs={PROJECTS} /></div>
+    <div className="panels"><Panel name={MODULES[0].name} labs={LABS.filter(l => l.topic === 'Switching').slice(0, 14)} all={LABS.filter(l => l.topic === 'Switching')} /><Panel name="Projects" labs={PROJECTS} /></div>
     <nav className="more" aria-label="All sections"><a href="#/labs"><b>All {LABS.length} labs</b><span>Six modules, from your first ping to BGP and IPv6</span></a><a href="#/security"><b>{SECURITY.length} security scenarios</b><span>Rogue servers, spoofing, firewalls and an infected computer</span></a><a href="#/resources"><b>Resources</b><span>Guides, command reference and a subnet trainer</span></a></nav></main>
 }
 function Catalog({ kind }: { kind: 'labs' | 'security' }) {
@@ -90,14 +91,14 @@ function Workspace({ id, my }: { id: string | null; my?: string }) {
     {nav && list && <LabNav cur={lab} close={() => show(false)} />}<div className="bench">{nav && !list && <button className="shownav" onClick={() => show(true)}>Show lab list</button>}<Stage key={k} /><Dock /></div>{lab ? <Guide key={lab.id} lab={lab} /> : mine ? <MyGuide key={mine.id} id={mine.id} /> : null}</main>
 }
 export function App() {
-  const [p, a] = useHash(), [theme, setTheme] = useState<string>(() => mem.get('theme', '')), dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+  const [p, a] = useHash(), [theme, setTheme] = useState<string>(() => mem.get('theme', '')), dark = theme ? theme === 'dark' : true
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
   useEffect(() => { const f = (e: Event) => { const t = e.target as HTMLElement; document.querySelectorAll('details.menu[open]').forEach(m => { if (!m.contains(t) || (e.type === 'click' && t.closest('.once button'))) m.removeAttribute('open') }) }; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') document.querySelectorAll('details.menu[open]').forEach(m => m.removeAttribute('open')) }; document.addEventListener('pointerdown', f, true); document.addEventListener('click', f); document.addEventListener('keydown', k); return () => { document.removeEventListener('pointerdown', f, true); document.removeEventListener('click', f); document.removeEventListener('keydown', k) } }, [])
   const lab = p === 'lab' ? ALL.find(l => l.id === a) : null
-  useEffect(() => { document.title = (lab?.title ?? ({ labs: 'Labs', security: 'Security', projects: 'Projects', sandbox: 'Sandbox', resources: 'Resources' } as Record<string, string>)[p] ?? 'Free network practice labs') + ' | LabWire'; if (!lab) scrollTo(0, 0) }, [p, a]) // eslint-disable-line
+  useEffect(() => { document.title = (lab?.title ?? ({ labs: 'Labs', security: 'Security', projects: 'Projects', sandbox: 'Sandbox', resources: 'Resources', approvals: 'Approvals' } as Record<string, string>)[p] ?? 'Free network practice labs') + ' | LabWire'; if (!lab) scrollTo(0, 0) }, [p, a]) // eslint-disable-line
   const cur = lab ? (lab.topic === 'Security' ? 'security' : lab.topic === 'Projects' ? 'projects' : 'labs') : p === 'my' ? 'projects' : p
   return <><a className="skip" href="#root" onClick={e => { e.preventDefault(); document.querySelector<HTMLElement>('main')?.querySelector<HTMLElement>('a,button,input')?.focus() }}>Skip to content</a><header className="bar"><a className="brand" href="#/"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 5h22v15h-5v6H10v-6H5z" /><path d="M10 5v7M14 5v7M18 5v7M22 5v7" /></svg>LabWire</a>
     <nav aria-label="Main">{[['labs', 'Labs'], ['projects', 'Projects'], ['security', 'Security'], ['sandbox', 'Sandbox'], ['resources', 'Resources']].map(([k, l]) => <a key={k} href={'#/' + k} aria-current={cur === k ? 'page' : undefined}>{l}</a>)}</nav>
-    <button onClick={() => { const t = dark ? 'light' : 'dark'; setTheme(t); mem.set('theme', t) }}>{dark ? 'Light' : 'Dark'}</button></header>
-    <Guard key={p + a}>{p === 'labs' || p === 'security' ? <Catalog kind={p} /> : p === 'projects' ? <Projects /> : p === 'my' ? <Workspace id={null} my={a ?? ''} /> : p === 'sandbox' ? <Workspace id={null} /> : p === 'lab' ? <Workspace id={a ?? ''} /> : p === 'resources' ? <Resources tab={a ?? 'guides'} /> : <Home />}</Guard></>
+    <button onClick={() => { const t = dark ? 'light' : 'dark'; setTheme(t); mem.set('theme', t) }}>{dark ? 'Light' : 'Dark'}</button><AccountMenu /></header>
+    <Guard key={p + a}>{p === 'labs' || p === 'security' ? <Catalog kind={p} /> : p === 'approvals' ? <Approvals /> : p === 'projects' ? <Projects /> : p === 'my' ? <Workspace id={null} my={a ?? ''} /> : p === 'sandbox' ? <Workspace id={null} /> : p === 'lab' ? <Workspace id={a ?? ''} /> : p === 'resources' ? <Resources tab={a ?? 'guides'} /> : <Home />}</Guard></>
 }

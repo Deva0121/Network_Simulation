@@ -50,7 +50,7 @@ export class World {
   private mat(c: number | string, o: T.MeshStandardMaterialParameters = {}) { const k = c + JSON.stringify(o); let m = this.mats.get(k); if (!m) this.mats.set(k, m = new T.MeshStandardMaterial({ color: c, roughness: 0.75, ...o })); return m }
   private cube(g: T.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, m: T.Material) { const b = new T.Mesh(this.box, m); b.scale.set(w, h, d); b.position.set(x, y, z); g.add(b); return b }
   private inst(g: T.Object3D, geo: T.BufferGeometry, m: T.Material, ps: { p: [number, number, number]; s?: [number, number, number]; r?: number }[]) { if (!ps.length) return null; const im = new T.InstancedMesh(geo, m, ps.length), o = new T.Object3D(); ps.forEach((q, i) => { o.position.set(...q.p); o.scale.set(...(q.s ?? [1, 1, 1])); o.rotation.set(0, q.r ?? 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix) }); g.add(im); return im }
-  private text(s: string, w: number, h: number, bg = '#F2F4EE', fg = '#14302A') { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const x = c.getContext('2d')!; x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = c.height * 0.72; x.font = `600 ${f}px "Barlow Semi Condensed", sans-serif`; f *= Math.min(1, 480 / x.measureText(s).width); x.font = `600 ${f}px "Barlow Semi Condensed", sans-serif`; x.fillText(s, 256, c.height / 2); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, toneMapped: false })) }
+  private text(s: string, w: number, h: number, bg = '#F2F4EE', fg = '#1A1A2E') { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const x = c.getContext('2d')!; x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = c.height * 0.72; x.font = `600 ${f}px "Barlow Semi Condensed", sans-serif`; f *= Math.min(1, 480 / x.measureText(s).width); x.font = `600 ${f}px "Barlow Semi Condensed", sans-serif`; x.fillText(s, 256, c.height / 2); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, toneMapped: false })) }
   private free(g: T.Object3D) { g.traverse(o => { const m = o as T.Mesh; if (!m.isMesh) return; if (m.geometry !== this.box) m.geometry.dispose(); for (const x of new Set([m.material].flat() as T.MeshStandardMaterial[])) if (x.map) { x.map.dispose(); x.emissiveMap?.dispose(); x.dispose() } if ((m as any).isInstancedMesh) (m as T.InstancedMesh).dispose() }); g.removeFromParent() }
 
   // ---------- surroundings ----------
@@ -62,13 +62,13 @@ export class World {
     const town: any[] = [], trees: any[] = []; for (let i = 0; i < 90; i++) { const z = i % 3 ? -62 - r() * 130 : 46 + r() * 60, h = 4 + r() * 11; town.push({ p: [-170 + r() * 340, h / 2, z], s: [8 + r() * 12, h, 8 + r() * 10] }) } for (let i = 0; i < 70; i++) { const h = 2.5 + r() * 2.5; trees.push({ p: [-120 + r() * 240, h / 2 + 0.4, -15 - r() * 26], s: [h * 0.5, h, h * 0.5] }) }
     this.inst(this.sky, this.box, this.mat('#C3CBC4'), town); this.inst(this.sky, new T.IcosahedronGeometry(0.7, 1), this.mat('#4E7A55', { flatShading: true }), trees)
   }
-  setNight(n: boolean) { this.night = n; const c = new T.Color(n ? '#101C2C' : '#BFD6DE'); this.scene.background = c; this.scene.fog = new T.Fog(c, 90, 330); this.hemi.intensity = n ? 0.75 : 1.6; this.hemi.color.set(n ? '#9FB4D8' : '#FFFFFF'); this.sun.intensity = n ? 0.35 : 2.4; this.sun.color.set(n ? '#9DB8FF' : '#FFF4DD'); for (const m of this.lamps) m.emissiveIntensity = n ? 1.1 : 0.05; this.lamp.intensity = n && this.view !== 'site' ? 55 : 0; this.need = true }
+  setNight(n: boolean) { this.night = n; const c = new T.Color(n ? '#1A1A2E' : '#BFD6DE'); this.scene.background = c; this.scene.fog = new T.Fog(c, 90, 330); this.hemi.intensity = n ? 0.75 : 1.6; this.hemi.color.set(n ? '#9FB4D8' : '#FFFFFF'); this.sun.intensity = n ? 0.35 : 2.4; this.sun.color.set(n ? '#9DB8FF' : '#FFF4DD'); for (const m of this.lamps) m.emissiveIntensity = n ? 1.1 : 0.05; this.lamp.intensity = n && this.view !== 'site' ? 55 : 0; this.need = true }
 
   private dim(b: Building): Dim { const i = this.net.buildings.indexOf(b), dc = b.type === 'datacenter'; let x = 0; for (let k = 0; k < i; k++) x += 38; return { x: x - (this.net.buildings.length - 1) * 19, w: dc ? 26 : 22, d: dc ? 15 : 13, h: 3.5 } }
   private exterior(b: Building) {
     const g = new T.Group(), { w, d, h, x } = this.dim(b), H = b.floors * h; g.position.x = x; g.userData.b = b.id
     if (b.type === 'datacenter') {
-      const H1 = 5.4; this.cube(g, w, H1, d, 0, H1 / 2, 0, this.mat('#D3D8D2')); this.cube(g, w + 0.1, 0.7, d + 0.1, 0, H1 - 1, 0, this.mat('#F4C20D')); this.cube(g, 3, 2.6, 0.2, -7, 1.3, d / 2 + 0.05, this.mat('#29433B'))
+      const H1 = 5.4; this.cube(g, w, H1, d, 0, H1 / 2, 0, this.mat('#D3D8D2')); this.cube(g, w + 0.1, 0.7, d + 0.1, 0, H1 - 1, 0, this.mat('#F4C20D')); this.cube(g, 3, 2.6, 0.2, -7, 1.3, d / 2 + 0.05, this.mat('#1B2F66'))
       const fans: any[] = [], tops: any[] = []; for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) { fans.push({ p: [-10 + i * 3.3, H1 + 0.6, -3 + k * 5], s: [2.3, 1.2, 2.6] }); tops.push({ p: [-10 + i * 3.3, H1 + 1.24, -3 + k * 5] }) }
       this.inst(g, this.box, this.mat('#9AA6A0'), fans); this.inst(g, new T.CylinderGeometry(0.85, 0.85, 0.1, 18), this.mat('#3E4C47'), tops)
     } else {
@@ -76,10 +76,10 @@ export class World {
       for (let f = 0; f < fl; f++) for (let k = 0; k < 14; k++) { const X = 10 + k * 36, Y = f * 64 + 14; a.fillStyle = '#7FA3AC'; a.fillRect(X, Y, 28, 38); a.fillStyle = 'rgba(255,255,255,.25)'; a.fillRect(X, Y, 28, 10); if (r() > 0.45) { l.fillStyle = r() > 0.3 ? '#FFD98A' : '#CFE4FF'; l.fillRect(X, Y, 28, 38) } }
       const t = new T.CanvasTexture(c), u = new T.CanvasTexture(e); t.colorSpace = u.colorSpace = T.SRGBColorSpace; const m = new T.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: u, emissiveIntensity: this.night ? 1.1 : 0.05, roughness: 0.5 }); this.lamps.push(m)
       const roof = this.mat('#6C7873'), bx = new T.Mesh(this.box, [m, m, roof, roof, m, m]); bx.scale.set(w, H, d); bx.position.y = H / 2; g.add(bx)
-      this.cube(g, w + 0.5, 0.4, d + 0.5, 0, H + 0.2, 0, this.mat('#39534B')); this.cube(g, 5, 1.8, 4, -4, H + 1.2, 0, this.mat('#A9B3AC')); this.cube(g, 4, 2.6, 0.3, 0, 1.3, d / 2 + 0.1, this.mat('#29433B')); this.cube(g, 6, 0.25, 2, 0, 2.8, d / 2 + 1, this.mat('#F4C20D'))
+      this.cube(g, w + 0.5, 0.4, d + 0.5, 0, H + 0.2, 0, this.mat('#22315E')); this.cube(g, 5, 1.8, 4, -4, H + 1.2, 0, this.mat('#A9B3AC')); this.cube(g, 4, 2.6, 0.3, 0, 1.3, d / 2 + 0.1, this.mat('#1B2F66')); this.cube(g, 6, 0.25, 2, 0, 2.8, d / 2 + 1, this.mat('#F4C20D'))
       if (b.type === 'tower') { const mast = new T.Mesh(new T.CylinderGeometry(0.08, 0.16, 9, 8), this.mat('#8C9994')); mast.position.set(5, H + 4.6, 0); g.add(mast) }
     }
-    const sign = this.text(b.id, 6, 1.1, '#14302A', '#F4C20D'); sign.position.set(6, b.type === 'datacenter' ? 3 : 2.1, d / 2 + 0.16); g.add(sign)
+    const sign = this.text(b.id, 6, 1.1, '#1A1A2E', '#F4C20D'); sign.position.set(6, b.type === 'datacenter' ? 3 : 2.1, d / 2 + 0.16); g.add(sign)
     this.scene.add(g); this.ext.set(b.id, g)
   }
 
@@ -136,7 +136,7 @@ export class World {
     }
     const pm = this.inst(g, this.box, this.mat('#0C1311'), holes); if (pm) this.ports.push({ mesh: pm, ids })
     const lm = this.inst(g, this.box, new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), lights); if (lm) this.leds.push({ mesh: lm, ids })
-    const sign = this.text(b.type === 'datacenter' ? 'Row D, rack 9' : f ? `Floor ${f} closet` : 'Main equipment room', 0.9, 0.12, '#14302A', '#F4C20D'); sign.position.set(p.x, p.y + H + 0.12, p.z + Z); g.add(sign)
+    const sign = this.text(b.type === 'datacenter' ? 'Row D, rack 9' : f ? `Floor ${f} closet` : 'Main equipment room', 0.9, 0.12, '#1A1A2E', '#F4C20D'); sign.position.set(p.x, p.y + H + 0.12, p.z + Z); g.add(sign)
   }
   private furniture(g: T.Group, v: Device, y: number, h: number, d: number, w: number, desk: () => number, cam: () => number, ap: () => number, gx: number) {
     const o = new T.Group(); let port: T.Vector3

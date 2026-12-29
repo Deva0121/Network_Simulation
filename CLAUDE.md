@@ -6,7 +6,7 @@
 
 A free, browser-based trainer for networking and network security. Learners type real-style commands, cable equipment in 2D or 3D, and are graded on whether the network works.
 
-- **Free for everyone:** no account, no server, no paywall, no tracking.
+- **Free for everyone:** no paywall, no tracking. People register, and an administrator approves each account by hand.
 - **One file:** `npm run build` produces `LabWire.html`, which opens with a double-click and works offline.
 - **One network, several views:** the terminal, 2D canvas, 3D world, packet inspector and grader all read the same state.
 
@@ -30,6 +30,11 @@ A free, browser-based trainer for networking and network security. Learners type
 - **Sandbox, Resources:** free building, guides, command search, subnet trainer, port numbers, simulation limits.
 
 ## 3. Screens
+
+**Accounts**
+- Everything is behind the sign-in page: sign in, register, forgot password, waiting for approval, turned down.
+- Administrators get an Approvals page (`#/approvals`) with Waiting, Approved and Turned down lists.
+- A copy with no `.env` says that accounts are not connected and offers to open without one. That button never appears on a connected copy.
 
 **Lab workspace, three panes**
 - Left: labs grouped by module, with search, progress per module, and a Hide button.
@@ -56,11 +61,13 @@ src/engine    Network simulator, command line, show output. No DOM and no React
 src/content   Labs, scenarios, projects, guides, reference notes
 src/scene     3D world (three.js)
 src/ui        Pages, canvas, terminal, guide, palette, projects
+src/auth.ts   Accounts, over Supabase's web API with plain fetch
+setup         Database rules (SQL) and the setup guide
 src/store.ts  App state, undo, saving, background grading
 tests         Protocol tests, and checks that run on every lab
 ```
 
-**Stack:** TypeScript strict, React, three.js, Vite with a single-file build, Vitest. No other runtime libraries, no network requests.
+**Stack:** TypeScript strict, React, three.js, Vite with a single-file build, Vitest. No other runtime libraries. The only network requests go to the Supabase project in `.env`.
 
 **Rules**
 1. The engine never imports from `ui` or `scene`.
@@ -70,6 +77,8 @@ tests         Protocol tests, and checks that run on every lab
 5. Learner text (hostnames, banners, descriptions, imported files) is always rendered as text, never as HTML.
 6. Replaying `show running-config` on a blank device must reproduce it exactly.
 7. A command that exists in real life but is not modeled must say so. Never accept it silently.
+8. The database decides who is approved. Never trust the page, or anything a person typed when registering, for that.
+9. The repository is public. Never commit `.env`, a secret key or a real person's email address.
 
 **How results are computed:** the control plane (spanning tree, OSPF, EIGRP, BGP, HSRP) is calculated straight to its final state after each change. Packets are then followed hop by hop, and each hop records its decision for the packet inspector.
 
@@ -100,7 +109,7 @@ N('svc-gateway', 'Match the pool to the interface', 'Beginner', 8,
 
 ## 6. Design
 
-- Identity: deep green equipment-room palette, patch-cable yellow for main actions, Barlow and Red Hat Mono type.
+- Identity: midnight blue gradient (#0047AB to #1A1A2E) behind every page, dark navy panels, patch-cable yellow for main actions, Barlow and Red Hat Mono type.
 - Signature idea: labs are ports on a patch panel, and finishing one plugs in a cable.
 - Cable colors carry meaning: yellow trunk, one color per VLAN, grey routed, brown serial, red down. A symbol always backs up the color.
 - Light and dark themes, full keyboard use, reduced motion respected.
@@ -109,7 +118,7 @@ N('svc-gateway', 'Match the pool to the interface', 'Beginner', 8,
 
 Kept up to date in `LIMITS` in `src/content/resources.ts`, which learners can read in the app. Whenever you simplify something, add a line there.
 
-Not included: QoS, VPN encryption, 802.1X, IPv6 DHCP and access lists, practice exams, vendor command lines other than the IOS-style one, accounts and cloud sync.
+Not included: QoS, VPN encryption, 802.1X, IPv6 DHCP and access lists, practice exams, vendor command lines other than the IOS-style one, syncing progress between devices, and email alerts for new registrations.
 
 ## 8. Boundaries
 

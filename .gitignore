@@ -1,5 +1,8 @@
 node_modules/
 dist/
-.env*
+.env
+.env.local
+LabWire.local.html
+setup/*.local.sql
 *.log
 .DS_Store

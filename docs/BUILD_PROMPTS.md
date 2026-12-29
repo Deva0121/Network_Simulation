@@ -59,14 +59,13 @@ configuration and commit. Keep the protocol code unchanged. Work from public
 documentation and cite it. Wait for my approval before you write code.
 ```
 
-## Accounts and sync (needs hosting)
+## Sync progress to the account
 
 ```
-Read CLAUDE.md. Plan optional accounts so that progress follows a learner between
-devices. The app must keep working signed out and offline. Compare two hosting
-options with their free-tier limits and monthly cost at 100 and 10,000 learners.
-List what personal data would be stored and how a learner deletes it. Do not
-write code until I choose.
+Read CLAUDE.md. Accounts and approval already exist. Plan how lab progress could
+follow a learner between devices: the table, its access rules, and what happens
+when two devices differ. List what is stored and how a learner deletes it. Do not
+write code until I agree.
 ```
 
 ## Review before publishing
